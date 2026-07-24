@@ -21,7 +21,7 @@ export default function OnboardingScreen({ onComplete }: { onComplete: (profile:
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}>
-      <Text style={styles.title}>language pocket</Text>
+      <Text style={styles.title}>Adventurer Handbook</Text>
       <Text style={styles.subtitle}>Which reading do you want to start with? You can switch anytime.</Text>
       <View style={styles.options}>
         {OPTIONS.map((opt) => (
