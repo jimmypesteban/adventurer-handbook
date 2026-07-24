@@ -15,6 +15,8 @@ import { getCreature, STARTER_CREATURE_ID } from './lib/creatures';
 import { getNpc } from './lib/npcs';
 import { isWalkable, tileAt } from './lib/worldMap';
 import { BattleCreature, randomWildCreature, toBattleCreature } from './lib/battle';
+import { getScenario } from './lib/scenarios';
+import { ConversationMode } from './lib/conversation';
 import {
   loadProfile,
   saveProfile,
@@ -56,6 +58,8 @@ import ShopScreen from './screens/ShopScreen';
 import WorldMapScreen from './screens/WorldMapScreen';
 import NpcDialogueScreen from './screens/NpcDialogueScreen';
 import BattleScreen from './screens/BattleScreen';
+import TalkScreen from './screens/TalkScreen';
+import ConversationScreen from './screens/ConversationScreen';
 import TabBar, { TabKey } from './components/TabBar';
 
 type Screen =
@@ -69,7 +73,8 @@ type Screen =
   | 'story'
   | 'shop'
   | 'npc'
-  | 'battle';
+  | 'battle'
+  | 'conversation';
 
 const ENCOUNTER_CHANCE = 0.35;
 
@@ -91,6 +96,8 @@ function RootScreen() {
   const [npcRelationships, setNpcRelationships] = useState<Record<string, number>>({});
   const [activeNpcId, setActiveNpcId] = useState<string | null>(null);
   const [battleWild, setBattleWild] = useState<BattleCreature | null>(null);
+  const [conversationMode, setConversationMode] = useState<ConversationMode>('free');
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -289,6 +296,18 @@ function RootScreen() {
     setView('main');
   }
 
+  function startFreeChat() {
+    setConversationMode('free');
+    setActiveScenarioId(null);
+    setView('conversation');
+  }
+
+  function startScenarioChat(scenarioId: string) {
+    setConversationMode('scenario');
+    setActiveScenarioId(scenarioId);
+    setView('conversation');
+  }
+
   if (view === 'loading' || !stats) {
     return <View style={[styles.container, { backgroundColor: theme.bg }]} />;
   }
@@ -305,6 +324,7 @@ function RootScreen() {
   const activeStory = activeStoryId ? getStory(activeStoryId) : undefined;
   const activeNpc = activeNpcId ? getNpc(activeNpcId) : undefined;
   const activeCreature = getCreature(activeCreatureId) ?? getCreature(STARTER_CREATURE_ID)!;
+  const activeScenario = activeScenarioId ? getScenario(activeScenarioId) : undefined;
 
   let content: ReactNode;
 
@@ -383,6 +403,15 @@ function RootScreen() {
         onLose={handleBattleLose}
       />
     );
+  } else if (view === 'conversation') {
+    content = (
+      <ConversationScreen
+        track={profile.track}
+        mode={conversationMode}
+        scenario={activeScenario}
+        onBack={() => setView('main')}
+      />
+    );
   } else {
     content = (
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
@@ -400,6 +429,7 @@ function RootScreen() {
               onMove={handleMove}
             />
           )}
+          {tab === 'talk' && <TalkScreen onStartFreeChat={startFreeChat} onStartScenario={startScenarioChat} />}
           {tab === 'profile' && (
             <ProfileScreen
               profile={profile}

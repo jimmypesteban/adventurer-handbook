@@ -4,13 +4,14 @@ import AnimatedPressable from './AnimatedPressable';
 import { Theme, useTheme } from '../lib/theme';
 import { border, space } from '../lib/tokens';
 
-export type TabKey = 'home' | 'games' | 'stories' | 'world' | 'profile';
+export type TabKey = 'home' | 'games' | 'stories' | 'world' | 'talk' | 'profile';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'home', label: 'LESSONS' },
   { key: 'games', label: 'GAMES' },
   { key: 'stories', label: 'STORIES' },
   { key: 'world', label: 'WORLD' },
+  { key: 'talk', label: 'TALK' },
   { key: 'profile', label: 'PROFILE' },
 ];
 
