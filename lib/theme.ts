@@ -1,46 +1,45 @@
 import { createContext, useContext } from 'react';
-import { Platform } from 'react-native';
 
 export type ThemeMode = 'dark' | 'light';
 
 const fonts = {
-  displayFont: Platform.OS === 'ios' ? 'Georgia' : 'serif',
-  monoFont: Platform.OS === 'ios' ? 'Chalkboard SE' : Platform.OS === 'android' ? 'sans-serif-rounded' : 'Verdana',
+  displayFont: 'HYWenHei_85W_Heavy',
+  monoFont: 'HYWenHei_55W_Book',
 };
 
-// "Daytime" — bright, warm, kid-friendly default.
+// "Daytime" — aged parchment, ink-brown trim, wax-seal red. Adventurer's field journal.
 export const lightTheme = {
   mode: 'light' as const,
-  bg: '#fff9f0',
-  bgAlt: '#ffffff',
-  fg: '#3a2e27',
-  fgDim: '#7a6a5d',
-  fgFaint: '#b3a395',
-  accent: '#ff7a59',
-  border: '#f0dfc8',
-  danger: '#e5484d',
-  success: '#2fae66',
-  primary: '#5b8def',
-  secondary: '#ffc542',
-  tertiary: '#9b6bff',
+  bg: '#ece0c4',
+  bgAlt: '#f8f1dc',
+  fg: '#3b2f1e',
+  fgDim: '#6b5738',
+  fgFaint: '#a08b64',
+  accent: '#b5482f',
+  border: '#8c7355',
+  danger: '#a83a2c',
+  success: '#4a7c4e',
+  primary: '#3d6d8c',
+  secondary: '#b8860b',
+  tertiary: '#6b4c8a',
   ...fonts,
 };
 
-// "Nighttime" — still colorful, deep indigo instead of flat black.
+// "Nighttime" — writing by candlelight, dark leather cover, brass stitching.
 export const darkTheme = {
   mode: 'dark' as const,
-  bg: '#1b1b3a',
-  bgAlt: '#24244a',
-  fg: '#fdf6ec',
-  fgDim: '#c9c4e0',
-  fgFaint: '#8a84b0',
-  accent: '#ff9466',
-  border: '#33335c',
-  danger: '#ff6b6b',
-  success: '#4ade9a',
-  primary: '#7fa8ff',
-  secondary: '#ffd166',
-  tertiary: '#c084fc',
+  bg: '#1e1810',
+  bgAlt: '#2a2318',
+  fg: '#e8d9b5',
+  fgDim: '#c2ad84',
+  fgFaint: '#83734f',
+  accent: '#d1684a',
+  border: '#a68a5c',
+  danger: '#e2685a',
+  success: '#7fbf83',
+  primary: '#7ab3d1',
+  secondary: '#d1a94a',
+  tertiary: '#a888c9',
   ...fonts,
 };
 

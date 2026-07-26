@@ -8,9 +8,11 @@ import { border, radius, space } from '../lib/tokens';
 export default function TalkScreen({
   onStartFreeChat,
   onStartScenario,
+  onBack,
 }: {
   onStartFreeChat: () => void;
   onStartScenario: (scenarioId: string) => void;
+  onBack: () => void;
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -21,6 +23,9 @@ export default function TalkScreen({
       style={styles.container}
       contentContainerStyle={{ paddingTop: insets.top + space.screenTopInset, paddingHorizontal: space.screenPadding, paddingBottom: space.screenPadding }}
     >
+      <AnimatedPressable onPress={onBack} style={styles.back}>
+        <Text style={styles.backLabel}>← BOOKMARKS</Text>
+      </AnimatedPressable>
       <Text style={styles.title}>Talk</Text>
       <Text style={styles.subtitle}>Practice speaking with an AI conversation partner.</Text>
 
@@ -47,6 +52,8 @@ export default function TalkScreen({
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg },
+    back: { marginBottom: space.space16, alignSelf: 'flex-start' },
+    backLabel: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 11, letterSpacing: 1 },
     title: { color: theme.fg, fontFamily: theme.displayFont, fontSize: 28, marginBottom: space.space8 },
     subtitle: { color: theme.fgDim, fontFamily: theme.monoFont, fontSize: 12, marginBottom: space.sectionGap },
     freeChatCard: {

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MotiView } from 'moti';
+import { useFonts } from 'expo-font';
 
 import { useTheme, useThemeMode } from './lib/theme';
 import ThemeProvider from './lib/ThemeProvider';
@@ -44,7 +45,11 @@ import {
 } from './lib/storage';
 import { border, radius, space } from './lib/tokens';
 import AnimatedPressable from './components/AnimatedPressable';
+import BookIntro from './components/BookIntro';
+import OrnateCorners from './components/OrnateCorners';
+import SparkleBurst from './components/SparkleBurst';
 import OnboardingScreen from './screens/OnboardingScreen';
+import BookmarksScreen, { BookmarkKey } from './screens/BookmarksScreen';
 import HomeScreen from './screens/HomeScreen';
 import UnitScreen from './screens/UnitScreen';
 import LessonScreen from './screens/LessonScreen';
@@ -74,7 +79,11 @@ type Screen =
   | 'shop'
   | 'npc'
   | 'battle'
-  | 'conversation';
+  | 'conversation'
+  | 'games'
+  | 'stories'
+  | 'world'
+  | 'talk';
 
 const ENCOUNTER_CHANCE = 0.35;
 
@@ -89,6 +98,7 @@ function RootScreen() {
   const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
   const [celebrationBadge, setCelebrationBadge] = useState<Badge | null>(null);
+  const [celebrationSparkle, setCelebrationSparkle] = useState(0);
 
   const [worldPosition, setWorldPosition] = useState<Position>({ x: 2, y: 4 });
   const [caughtCreatureIds, setCaughtCreatureIds] = useState<string[]>([]);
@@ -98,6 +108,7 @@ function RootScreen() {
   const [battleWild, setBattleWild] = useState<BattleCreature | null>(null);
   const [conversationMode, setConversationMode] = useState<ConversationMode>('free');
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
+  const [cameFromGamesList, setCameFromGamesList] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -130,6 +141,7 @@ function RootScreen() {
     if (newOnes.length > 0) {
       const badge = BADGES.find((b) => b.id === newOnes[0]) ?? null;
       setCelebrationBadge(badge);
+      setCelebrationSparkle((t) => t + 1);
     }
   }
 
@@ -159,6 +171,7 @@ function RootScreen() {
 
   function playUnitGame(unitId: string) {
     setActiveUnitId(unitId);
+    setCameFromGamesList(true);
     setView('matchgame');
   }
 
@@ -167,6 +180,7 @@ function RootScreen() {
   }
 
   function startGame() {
+    setCameFromGamesList(false);
     setView('matchgame');
   }
 
@@ -196,7 +210,7 @@ function RootScreen() {
     setStats(updatedStats);
     setProgress(updatedProgress);
     await checkForNewBadges(updatedStats, updatedProgress);
-    setView(tab === 'games' ? 'main' : 'unit');
+    setView(cameFromGamesList ? 'games' : 'unit');
   }
 
   async function handleCorrectTone() {
@@ -288,12 +302,12 @@ function RootScreen() {
     setStats(updatedStats);
     await checkForNewBadges(updatedStats, progress);
     setBattleWild(null);
-    setView('main');
+    setView('world');
   }
 
   function handleBattleLose() {
     setBattleWild(null);
-    setView('main');
+    setView('world');
   }
 
   function startFreeChat() {
@@ -306,6 +320,14 @@ function RootScreen() {
     setConversationMode('scenario');
     setActiveScenarioId(scenarioId);
     setView('conversation');
+  }
+
+  function handleBookmarkSelect(key: BookmarkKey) {
+    if (key === 'lessons') {
+      setTab('home');
+      return;
+    }
+    setView(key);
   }
 
   if (view === 'loading' || !stats) {
@@ -357,7 +379,7 @@ function RootScreen() {
         unit={activeUnit}
         track={profile.track}
         bestScore={progress[activeUnit.id]?.bestMatchScore ?? null}
-        onBack={() => setView(tab === 'games' ? 'main' : 'unit')}
+        onBack={() => setView(cameFromGamesList ? 'games' : 'unit')}
         onFinish={handleGameFinish}
       />
     );
@@ -366,8 +388,30 @@ function RootScreen() {
       <StoryScreen
         story={activeStory}
         track={profile.track}
-        onBack={() => setView('main')}
+        onBack={() => setView('stories')}
         onComplete={handleStoryComplete}
+      />
+    );
+  } else if (view === 'games') {
+    content = <GamesScreen progress={progress} onPlayUnit={playUnitGame} onBack={() => setView('main')} />;
+  } else if (view === 'stories') {
+    content = <StoriesScreen onSelectStory={openStory} onBack={() => setView('main')} />;
+  } else if (view === 'world') {
+    content = (
+      <WorldMapScreen
+        position={worldPosition}
+        activeCreature={activeCreature}
+        caughtCount={caughtCreatureIds.length}
+        onMove={handleMove}
+        onBack={() => setView('main')}
+      />
+    );
+  } else if (view === 'talk') {
+    content = (
+      <TalkScreen
+        onStartFreeChat={startFreeChat}
+        onStartScenario={startScenarioChat}
+        onBack={() => setView('main')}
       />
     );
   } else if (view === 'shop') {
@@ -390,7 +434,7 @@ function RootScreen() {
         onAskDirections={handleAskDirections}
         onChat={handleChatWithNpc}
         onClaimGift={handleClaimGift}
-        onLeave={() => setView('main')}
+        onLeave={() => setView('world')}
       />
     );
   } else if (view === 'battle' && battleWild) {
@@ -409,27 +453,23 @@ function RootScreen() {
         track={profile.track}
         mode={conversationMode}
         scenario={activeScenario}
-        onBack={() => setView('main')}
+        onBack={() => setView('talk')}
       />
     );
   } else {
     content = (
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
-        <MotiView key={tab} style={styles.content} from={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ type: 'timing', duration: 160 }}>
+        <MotiView
+          key={tab}
+          style={styles.content}
+          from={{ opacity: 0, translateY: 10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ type: 'timing', duration: 220 }}
+        >
           {tab === 'home' && (
             <HomeScreen profile={profile} stats={stats} progress={progress} onSelectUnit={openUnit} />
           )}
-          {tab === 'games' && <GamesScreen progress={progress} onPlayUnit={playUnitGame} />}
-          {tab === 'stories' && <StoriesScreen onSelectStory={openStory} />}
-          {tab === 'world' && (
-            <WorldMapScreen
-              position={worldPosition}
-              activeCreature={activeCreature}
-              caughtCount={caughtCreatureIds.length}
-              onMove={handleMove}
-            />
-          )}
-          {tab === 'talk' && <TalkScreen onStartFreeChat={startFreeChat} onStartScenario={startScenarioChat} />}
+          {tab === 'bookmarks' && <BookmarksScreen onSelect={handleBookmarkSelect} />}
           {tab === 'profile' && (
             <ProfileScreen
               profile={profile}
@@ -448,10 +488,30 @@ function RootScreen() {
 
   return (
     <View style={styles.container}>
-      {content}
+      <MotiView
+        key={view}
+        style={styles.container}
+        from={{ opacity: 0, translateX: view === 'main' ? -18 : 18 }}
+        animate={{ opacity: 1, translateX: 0 }}
+        transition={{ type: 'timing', duration: 240 }}
+      >
+        {content}
+      </MotiView>
       {celebrationBadge && (
-        <View style={styles.celebrationOverlay}>
-          <View style={[styles.celebrationCard, { backgroundColor: theme.bgAlt, borderColor: theme.border }]}>
+        <MotiView
+          style={styles.celebrationOverlay}
+          from={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ type: 'timing', duration: 200 }}
+        >
+          <MotiView
+            from={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: 'spring', damping: 11, mass: 0.9 }}
+            style={[styles.celebrationCard, { backgroundColor: theme.bgAlt, borderColor: theme.border }]}
+          >
+            <OrnateCorners theme={theme} />
+            <SparkleBurst trigger={celebrationSparkle} theme={theme} />
             <Text style={styles.celebrationEmoji}>{celebrationBadge.emoji}</Text>
             <Text style={[styles.celebrationTitle, { color: theme.fg, fontFamily: theme.displayFont }]}>Badge unlocked!</Text>
             <Text style={[styles.celebrationName, { color: theme.primary, fontFamily: theme.monoFont }]}>{celebrationBadge.title}</Text>
@@ -461,8 +521,8 @@ function RootScreen() {
             <AnimatedPressable style={[styles.celebrationButton, { backgroundColor: theme.primary }]} onPress={() => setCelebrationBadge(null)}>
               <Text style={[styles.celebrationButtonLabel, { color: theme.bgAlt, fontFamily: theme.monoFont }]}>NICE!</Text>
             </AnimatedPressable>
-          </View>
-        </View>
+          </MotiView>
+        </MotiView>
       )}
     </View>
   );
@@ -474,11 +534,22 @@ function AppStatusBar() {
 }
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    HYWenHei_85W_Heavy: require('./assets/font/HYWenHei-85W-1.ttf'),
+    HYWenHei_55W_Book: require('./assets/font/HYWenHei-55W-4.ttf'),
+  });
+  const [showIntro, setShowIntro] = useState(true);
+
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: '#14132a' }} />;
+  }
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>
         <AppStatusBar />
         <RootScreen />
+        {showIntro && <BookIntro onFinish={() => setShowIntro(false)} />}
       </ThemeProvider>
     </SafeAreaProvider>
   );

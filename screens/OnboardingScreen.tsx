@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedPressable from '../components/AnimatedPressable';
 import { Theme, useTheme } from '../lib/theme';
@@ -20,7 +20,11 @@ export default function OnboardingScreen({ onComplete }: { onComplete: (profile:
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}>
+    <ScrollView
+      style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <Text style={styles.title}>Adventurer Handbook</Text>
       <Text style={styles.subtitle}>Which reading do you want to start with? You can switch anytime.</Text>
       <View style={styles.options}>
@@ -31,13 +35,14 @@ export default function OnboardingScreen({ onComplete }: { onComplete: (profile:
           </AnimatedPressable>
         ))}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg, paddingHorizontal: space.screenPadding },
+    contentContainer: { paddingBottom: space.space16 },
     title: { color: theme.fg, fontFamily: theme.displayFont, fontSize: 32, marginBottom: space.space12 },
     subtitle: { color: theme.fgDim, fontFamily: theme.monoFont, fontSize: 13, lineHeight: 20, marginBottom: space.sectionGap },
     options: { gap: space.space16 },

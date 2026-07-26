@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedPressable from '../components/AnimatedPressable';
+import SparkleBurst from '../components/SparkleBurst';
 import { speak } from '../lib/speech';
 import { Theme, useTheme } from '../lib/theme';
 import { border, radius, space } from '../lib/tokens';
@@ -46,6 +47,7 @@ export default function MatchGameScreen({
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [sparkleTrigger, setSparkleTrigger] = useState(0);
 
   const round = rounds[index];
   const reading = track === 'mandarin' ? round.item.pinyin : round.item.jyutping;
@@ -55,7 +57,10 @@ export default function MatchGameScreen({
     setSelected(option);
     const isCorrect = option === round.item.english;
     const nextScore = isCorrect ? score + 1 : score;
-    if (isCorrect) setScore(nextScore);
+    if (isCorrect) {
+      setScore(nextScore);
+      setSparkleTrigger((t) => t + 1);
+    }
     setTimeout(() => {
       if (index + 1 >= rounds.length) {
         onFinish(nextScore, rounds.length);
@@ -67,7 +72,11 @@ export default function MatchGameScreen({
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}>
+    <ScrollView
+      style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.topRow}>
         <AnimatedPressable onPress={onBack}>
           <Text style={styles.backLabel}>✕</Text>
@@ -103,14 +112,16 @@ export default function MatchGameScreen({
             );
           })}
         </View>
+        <SparkleBurst trigger={sparkleTrigger} theme={theme} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg, paddingHorizontal: space.screenPadding },
+    contentContainer: { flexGrow: 1, paddingBottom: space.space16 },
     topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sectionGap },
     backLabel: { color: theme.fgDim, fontSize: 16 },
     scoreLabel: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 11, letterSpacing: 1 },

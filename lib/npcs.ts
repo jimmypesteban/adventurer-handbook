@@ -1,7 +1,10 @@
+import { ImageSourcePropType } from 'react-native';
+
 export type Npc = {
   id: string;
   name: string;
   emoji: string;
+  image: ImageSourcePropType;
   x: number;
   y: number;
   directionsLine: string;
@@ -15,6 +18,7 @@ export const NPCS: Npc[] = [
     id: 'elder',
     name: 'Village Elder',
     emoji: '🧙',
+    image: require('../assets/npcs/elder.png'),
     x: 2,
     y: 0,
     directionsLine: 'Head south through the grass to find wild creatures, or east to visit the merchant.',
@@ -30,6 +34,7 @@ export const NPCS: Npc[] = [
     id: 'kid',
     name: 'Curious Kid',
     emoji: '🧒',
+    image: require('../assets/npcs/kid.png'),
     x: 0,
     y: 3,
     directionsLine: 'The merchant is east of here, past all that grass!',
@@ -43,6 +48,7 @@ export const NPCS: Npc[] = [
     id: 'merchant',
     name: 'Traveling Merchant',
     emoji: '🧑‍🌾',
+    image: require('../assets/npcs/merchant.png'),
     x: 5,
     y: 3,
     directionsLine: 'The village elder lives up north, past the grass fields.',

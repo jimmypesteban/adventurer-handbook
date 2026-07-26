@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedPressable from '../components/AnimatedPressable';
 import Mascot from '../components/Mascot';
+import OrnateCorners from '../components/OrnateCorners';
 import XpBar from '../components/XpBar';
 import { Theme, useTheme } from '../lib/theme';
 import { border, radius, space } from '../lib/tokens';
@@ -52,6 +53,7 @@ export default function HomeScreen({
           const done = unitProgress?.lessonComplete;
           return (
             <AnimatedPressable key={unit.id} style={styles.card} onPress={() => onSelectUnit(unit.id)}>
+              <OrnateCorners theme={theme} />
               <View style={styles.cardRow}>
                 <Text style={styles.cardTitle}>{unit.title}</Text>
                 {done && <Text style={styles.badge}>DONE</Text>}
@@ -89,7 +91,14 @@ function makeStyles(theme: Theme) {
       marginBottom: space.sectionGap,
     },
     list: { gap: space.space16 },
-    card: { backgroundColor: theme.bgAlt, borderWidth: border.hairline, borderColor: theme.border, borderRadius: radius.card, padding: space.cardPadding },
+    card: {
+      position: 'relative',
+      backgroundColor: theme.bgAlt,
+      borderWidth: border.hairline,
+      borderColor: theme.border,
+      borderRadius: radius.card,
+      padding: space.cardPadding,
+    },
     cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     cardTitle: { color: theme.fg, fontFamily: theme.displayFont, fontSize: 18 },
     badge: { color: theme.success, fontFamily: theme.monoFont, fontSize: 10, letterSpacing: 1, fontWeight: '700' },

@@ -9,9 +9,11 @@ import { UnitProgress } from '../lib/types';
 export default function GamesScreen({
   progress,
   onPlayUnit,
+  onBack,
 }: {
   progress: Record<string, UnitProgress>;
   onPlayUnit: (unitId: string) => void;
+  onBack: () => void;
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -22,6 +24,9 @@ export default function GamesScreen({
       style={styles.container}
       contentContainerStyle={{ paddingTop: insets.top + space.screenTopInset, paddingHorizontal: space.screenPadding, paddingBottom: space.screenPadding }}
     >
+      <AnimatedPressable onPress={onBack} style={styles.back}>
+        <Text style={styles.backLabel}>← BOOKMARKS</Text>
+      </AnimatedPressable>
       <Text style={styles.title}>Match game</Text>
       <Text style={styles.subtitle}>Quick-fire rounds — pick the right meaning before moving on.</Text>
 
@@ -45,6 +50,8 @@ export default function GamesScreen({
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg },
+    back: { marginBottom: space.space16, alignSelf: 'flex-start' },
+    backLabel: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 11, letterSpacing: 1 },
     title: { color: theme.fg, fontFamily: theme.displayFont, fontSize: 28, marginBottom: space.space8 },
     subtitle: { color: theme.fgDim, fontFamily: theme.monoFont, fontSize: 12, marginBottom: space.sectionGap },
     list: { gap: space.space16 },

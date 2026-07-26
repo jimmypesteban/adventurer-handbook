@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MotiView } from 'moti';
 import AnimatedPressable from '../components/AnimatedPressable';
+import OrnateCorners from '../components/OrnateCorners';
 import { ChatMessage, ChatReply, ConversationError, ConversationMode, sendMessage } from '../lib/conversation';
 import { isSpeechRecognitionSupported, recognizeSpeech } from '../lib/speechRecognition';
 import { speak } from '../lib/speech';
@@ -9,6 +11,7 @@ import { Scenario } from '../lib/scenarios';
 import { Theme, useTheme } from '../lib/theme';
 import { border, radius, space } from '../lib/tokens';
 import { Track } from '../lib/types';
+import { useTypewriter } from '../lib/useTypewriter';
 
 type DisplayMessage = { role: 'user'; text: string } | { role: 'assistant'; reply: ChatReply };
 
@@ -37,6 +40,7 @@ export default function ConversationScreen({
   const [errorMessage, setErrorMessage] = useState('');
 
   const supported = isSpeechRecognitionSupported();
+  const nameplate = mode === 'scenario' && scenario ? scenario.title.toUpperCase() : 'AI TUTOR';
 
   useEffect(() => {
     kickoff();
@@ -82,8 +86,6 @@ export default function ConversationScreen({
     }
   }
 
-  const reading = (item: ChatReply) => item.reply_reading;
-
   return (
     <View style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}>
       <View style={styles.topRow}>
@@ -101,16 +103,13 @@ export default function ConversationScreen({
               <Text style={styles.userText}>{msg.text}</Text>
             </View>
           ) : (
-            <View key={i} style={styles.assistantBubble}>
-              <Text style={styles.assistantHanzi}>{msg.reply.reply_hanzi}</Text>
-              <Text style={styles.assistantReading}>{reading(msg.reply)}</Text>
-              <Text style={styles.assistantEnglish}>{msg.reply.reply_english}</Text>
-              {msg.reply.correction && (
-                <View style={styles.correctionBox}>
-                  <Text style={styles.correctionText}>💡 {msg.reply.correction}</Text>
-                </View>
-              )}
-            </View>
+            <AssistantBubble
+              key={i}
+              reply={msg.reply}
+              theme={theme}
+              nameplate={nameplate}
+              animated={i === displayMessages.length - 1}
+            />
           )
         )}
         {status === 'thinking' && <Text style={styles.thinkingText}>Thinking…</Text>}
@@ -138,6 +137,87 @@ export default function ConversationScreen({
   );
 }
 
+function AssistantBubble({
+  reply,
+  theme,
+  nameplate,
+  animated,
+}: {
+  reply: ChatReply;
+  theme: Theme;
+  nameplate: string;
+  animated: boolean;
+}) {
+  const styles = makeBubbleStyles(theme);
+  const { displayed, done } = useTypewriter(animated ? reply.reply_hanzi : '', 26);
+  const hanziText = animated ? displayed : reply.reply_hanzi;
+  const showRest = !animated || done;
+
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.nameplateTag}>
+        <Text style={styles.nameplateText}>{nameplate}</Text>
+      </View>
+      <View style={styles.bubble}>
+        <OrnateCorners theme={theme} />
+        <Text style={styles.hanzi}>{hanziText}</Text>
+        {showRest && (
+          <MotiView from={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ type: 'timing', duration: 220 }}>
+            <Text style={styles.reading}>{reply.reply_reading}</Text>
+            <Text style={styles.english}>{reply.reply_english}</Text>
+            {reply.correction && (
+              <View style={styles.correctionBox}>
+                <Text style={styles.correctionText}>💡 {reply.correction}</Text>
+              </View>
+            )}
+          </MotiView>
+        )}
+        {showRest && (
+          <MotiView
+            style={styles.chevronWrap}
+            from={{ translateY: 0 }}
+            animate={{ translateY: 4 }}
+            transition={{ type: 'timing', duration: 550, loop: true, repeatReverse: true }}
+          >
+            <Text style={styles.chevron}>▼</Text>
+          </MotiView>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function makeBubbleStyles(theme: Theme) {
+  return StyleSheet.create({
+    wrap: { alignSelf: 'flex-start', maxWidth: '88%' },
+    nameplateTag: {
+      alignSelf: 'flex-start',
+      backgroundColor: theme.secondary,
+      borderTopLeftRadius: radius.chip,
+      borderTopRightRadius: radius.chip,
+      paddingHorizontal: space.space10,
+      paddingVertical: space.space4,
+      marginLeft: space.space10,
+    },
+    nameplateText: { color: theme.bgAlt, fontFamily: theme.monoFont, fontSize: 10, letterSpacing: 1, fontWeight: '700' },
+    bubble: {
+      position: 'relative',
+      backgroundColor: theme.bgAlt,
+      borderWidth: border.hairline,
+      borderColor: theme.border,
+      borderRadius: radius.card,
+      padding: space.cardPadding,
+    },
+    hanzi: { color: theme.fg, fontFamily: theme.displayFont, fontSize: 22, minHeight: 28 },
+    reading: { color: theme.fgDim, fontFamily: theme.monoFont, fontSize: 12, marginTop: space.space6 },
+    english: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 12, marginTop: space.space4, fontStyle: 'italic' },
+    correctionBox: { marginTop: space.space8, paddingTop: space.space8, borderTopWidth: border.hairline, borderTopColor: theme.border },
+    correctionText: { color: theme.secondary, fontFamily: theme.monoFont, fontSize: 11 },
+    chevronWrap: { position: 'absolute', bottom: space.space6, right: space.space10 },
+    chevron: { color: theme.secondary, fontSize: 12 },
+  });
+}
+
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg, paddingHorizontal: space.screenPadding },
@@ -148,20 +228,6 @@ function makeStyles(theme: Theme) {
     messagesContent: { gap: space.space12, paddingBottom: space.space16 },
     userBubble: { alignSelf: 'flex-end', backgroundColor: theme.primary, borderRadius: radius.card, padding: space.cardPadding, maxWidth: '80%' },
     userText: { color: theme.bgAlt, fontFamily: theme.monoFont, fontSize: 14 },
-    assistantBubble: {
-      alignSelf: 'flex-start',
-      backgroundColor: theme.bgAlt,
-      borderWidth: border.hairline,
-      borderColor: theme.border,
-      borderRadius: radius.card,
-      padding: space.cardPadding,
-      maxWidth: '85%',
-    },
-    assistantHanzi: { color: theme.fg, fontFamily: theme.displayFont, fontSize: 22 },
-    assistantReading: { color: theme.fgDim, fontFamily: theme.monoFont, fontSize: 12, marginTop: space.space6 },
-    assistantEnglish: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 12, marginTop: space.space4, fontStyle: 'italic' },
-    correctionBox: { marginTop: space.space8, paddingTop: space.space8, borderTopWidth: border.hairline, borderTopColor: theme.border },
-    correctionText: { color: theme.secondary, fontFamily: theme.monoFont, fontSize: 11 },
     thinkingText: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 12, alignSelf: 'center' },
     errorText: { color: theme.danger, fontFamily: theme.monoFont, fontSize: 12, alignSelf: 'center', textAlign: 'center' },
     controls: { paddingVertical: space.space16, alignItems: 'center' },

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Polyline } from 'react-native-svg';
 import AnimatedPressable from '../components/AnimatedPressable';
+import SparkleBurst from '../components/SparkleBurst';
 import { isTonePracticeSupported, recordAndAnalyzeTone, ToneResult } from '../lib/pitch';
 import { isSingleSyllable, toneOfSyllable } from '../lib/pinyin';
 import { speak } from '../lib/speech';
@@ -64,6 +65,7 @@ export default function TonePracticeScreen({
   const [status, setStatus] = useState<Status>('idle');
   const [result, setResult] = useState<ToneResult | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [sparkleTrigger, setSparkleTrigger] = useState(0);
 
   const supported = isTonePracticeSupported();
   const expectedTone = item ? toneOfSyllable(item.pinyin) : null;
@@ -81,7 +83,10 @@ export default function TonePracticeScreen({
       }
       setResult(analyzed);
       setStatus('result');
-      if (expectedTone && analyzed.tone === expectedTone) onCorrectTone?.();
+      if (expectedTone && analyzed.tone === expectedTone) {
+        onCorrectTone?.();
+        setSparkleTrigger((t) => t + 1);
+      }
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Recording failed.');
       setStatus('error');
@@ -115,7 +120,11 @@ export default function TonePracticeScreen({
   const isCorrect = result && expectedTone && result.tone === expectedTone;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}>
+    <ScrollView
+      style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <BackButton onBack={onBack} theme={theme} />
 
       {item && (
@@ -168,9 +177,10 @@ export default function TonePracticeScreen({
               </View>
             </>
           )}
+          <SparkleBurst trigger={sparkleTrigger} theme={theme} />
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -185,6 +195,7 @@ function BackButton({ onBack, theme }: { onBack: () => void; theme: Theme }) {
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg, paddingHorizontal: space.screenPadding },
+    contentContainer: { flexGrow: 1, paddingBottom: space.space16 },
     cardArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.space20 },
     hanziCard: {
       borderWidth: border.hairline,

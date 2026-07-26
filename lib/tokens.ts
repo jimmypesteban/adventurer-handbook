@@ -21,8 +21,8 @@ export const space = {
 };
 
 export const radius = {
-  chip: 14,
-  card: 22,
+  chip: 4,
+  card: 6,
 };
 
 export const border = {

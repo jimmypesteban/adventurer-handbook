@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedPressable from '../components/AnimatedPressable';
 import StoryIllustration from '../components/StoryIllustration';
@@ -73,7 +73,11 @@ export default function StoryScreen({
   const success = matchResult && matchResult.score >= SUCCESS_THRESHOLD;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}>
+    <ScrollView
+      style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.topRow}>
         <AnimatedPressable onPress={onBack}>
           <Text style={styles.backLabel}>✕</Text>
@@ -161,13 +165,14 @@ export default function StoryScreen({
           )}
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg, paddingHorizontal: space.screenPadding },
+    contentContainer: { flexGrow: 1, paddingBottom: space.space16 },
     topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sectionGap },
     backLabel: { color: theme.fgDim, fontSize: 16 },
     progress: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 11, letterSpacing: 1 },

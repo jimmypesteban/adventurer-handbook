@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <!-- On wide viewports on an actual desktop (mouse-driven) browser, constrain the app to a
+         phone-sized frame instead of stretching full width. The (hover: hover) and (pointer: fine)
+         checks make sure this never fires on a touch device (e.g. a phone or tablet rotated to
+         landscape, which can easily exceed 480px wide) — those should always get the real
+         full-screen, rotatable layout. -->
+    <style id="mobile-frame">
+      @media (min-width: 481px) and (hover: hover) and (pointer: fine) {
+        html,
+        body {
+          background: #050505;
+        }
+        body {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          overflow: auto;
+          padding: 24px 0;
+        }
+        #root {
+          flex: none;
+          width: 430px;
+          max-width: 100%;
+          height: 900px;
+          max-height: calc(100vh - 48px);
+          border-radius: 28px;
+          overflow: hidden;
+          box-shadow:
+            0 0 0 1px rgba(255, 255, 255, 0.08),
+            0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript>
+      You need to enable JavaScript to run this app.
+    </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  </body>
+</html>

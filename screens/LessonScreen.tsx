@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedPressable from '../components/AnimatedPressable';
+import SparkleBurst from '../components/SparkleBurst';
 import { speak } from '../lib/speech';
 import { Theme, useTheme } from '../lib/theme';
 import { border, radius, space } from '../lib/tokens';
@@ -46,6 +47,7 @@ export default function LessonScreen({
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [sparkleTrigger, setSparkleTrigger] = useState(0);
 
   const stage = stages[index];
   const quizTotal = unit.items.length;
@@ -64,14 +66,21 @@ export default function LessonScreen({
     if (selected) return;
     setSelected(option);
     const isCorrect = option === item.english;
-    if (isCorrect) setCorrect((c) => c + 1);
+    if (isCorrect) {
+      setCorrect((c) => c + 1);
+      setSparkleTrigger((t) => t + 1);
+    }
     setTimeout(next, 500);
   }
 
   const reading = stage.item ? (track === 'mandarin' ? stage.item.pinyin : stage.item.jyutping) : '';
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}>
+    <ScrollView
+      style={[styles.container, { paddingTop: insets.top + space.screenTopInset }]}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.topRow}>
         <AnimatedPressable onPress={onBack}>
           <Text style={styles.backLabel}>✕</Text>
@@ -131,15 +140,17 @@ export default function LessonScreen({
               );
             })}
           </View>
+          <SparkleBurst trigger={sparkleTrigger} theme={theme} />
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg, paddingHorizontal: space.screenPadding },
+    contentContainer: { flexGrow: 1, paddingBottom: space.space16 },
     topRow: { flexDirection: 'row', alignItems: 'center', gap: space.rowGap, marginBottom: space.sectionGap },
     backLabel: { color: theme.fgDim, fontSize: 16 },
     progressTrack: { flex: 1, height: 3, backgroundColor: theme.border, borderRadius: 2 },

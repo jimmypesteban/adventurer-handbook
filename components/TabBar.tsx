@@ -4,14 +4,11 @@ import AnimatedPressable from './AnimatedPressable';
 import { Theme, useTheme } from '../lib/theme';
 import { border, space } from '../lib/tokens';
 
-export type TabKey = 'home' | 'games' | 'stories' | 'world' | 'talk' | 'profile';
+export type TabKey = 'home' | 'bookmarks' | 'profile';
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'home', label: 'LESSONS' },
-  { key: 'games', label: 'GAMES' },
-  { key: 'stories', label: 'STORIES' },
-  { key: 'world', label: 'WORLD' },
-  { key: 'talk', label: 'TALK' },
+  { key: 'home', label: 'HOMEPAGE' },
+  { key: 'bookmarks', label: 'BOOKMARKS' },
   { key: 'profile', label: 'PROFILE' },
 ];
 
@@ -24,7 +21,7 @@ export default function TabBar({ active, onChange }: { active: TabKey; onChange:
       {TABS.map((tab) => (
         <AnimatedPressable key={tab.key} style={styles.tab} onPress={() => onChange(tab.key)}>
           <Text style={[styles.label, active === tab.key && styles.labelActive]}>{tab.label}</Text>
-          {active === tab.key && <View style={styles.dot} />}
+          {active === tab.key && <View style={styles.seal} />}
         </AnimatedPressable>
       ))}
     </View>
@@ -37,12 +34,13 @@ function makeStyles(theme: Theme) {
       flexDirection: 'row',
       borderTopWidth: border.hairline,
       borderTopColor: theme.border,
-      backgroundColor: theme.bg,
+      borderStyle: 'dashed',
+      backgroundColor: theme.bgAlt,
       paddingTop: space.rowGap,
     },
     tab: { flex: 1, alignItems: 'center', gap: space.space6 },
     label: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 10, letterSpacing: 1 },
-    labelActive: { color: theme.fg },
-    dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: theme.fg },
+    labelActive: { color: theme.accent },
+    seal: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.accent },
   });
 }

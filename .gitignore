@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# unprocessed source illustrations (large, kept locally only)
+/assets/_originals

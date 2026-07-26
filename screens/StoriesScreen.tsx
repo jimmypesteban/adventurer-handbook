@@ -6,7 +6,13 @@ import { Theme, useTheme } from '../lib/theme';
 import { border, radius, space } from '../lib/tokens';
 import { STORIES } from '../lib/storyData';
 
-export default function StoriesScreen({ onSelectStory }: { onSelectStory: (storyId: string) => void }) {
+export default function StoriesScreen({
+  onSelectStory,
+  onBack,
+}: {
+  onSelectStory: (storyId: string) => void;
+  onBack: () => void;
+}) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const styles = makeStyles(theme);
@@ -16,6 +22,9 @@ export default function StoriesScreen({ onSelectStory }: { onSelectStory: (story
       style={styles.container}
       contentContainerStyle={{ paddingTop: insets.top + space.screenTopInset, paddingHorizontal: space.screenPadding, paddingBottom: space.screenPadding }}
     >
+      <AnimatedPressable onPress={onBack} style={styles.back}>
+        <Text style={styles.backLabel}>← BOOKMARKS</Text>
+      </AnimatedPressable>
       <Text style={styles.title}>Stories</Text>
       <Text style={styles.subtitle}>Listen along, then read it back — tap a sentence's card to hear it.</Text>
 
@@ -40,6 +49,8 @@ export default function StoriesScreen({ onSelectStory }: { onSelectStory: (story
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.bg },
+    back: { marginBottom: space.space16, alignSelf: 'flex-start' },
+    backLabel: { color: theme.fgFaint, fontFamily: theme.monoFont, fontSize: 11, letterSpacing: 1 },
     title: { color: theme.fg, fontFamily: theme.displayFont, fontSize: 28, marginBottom: space.space8 },
     subtitle: { color: theme.fgDim, fontFamily: theme.monoFont, fontSize: 12, marginBottom: space.sectionGap },
     list: { gap: space.space16 },
